@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spanwave</title>
+<style>
+:root{--bg:#f2f5fa;--fg:#14213d;--mut:#5b6785;--card:#fff;--bd:#d5dcec;--ac:#d6336c;--ac2:#2f5bea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--fg:#e8ecf7;--mut:#93a0c3;--card:#172038;--bd:#2a3556;--ac:#ff6b9d;--ac2:#7c9bff}}
+:root[data-theme="dark"]{--bg:#0e1424;--fg:#e8ecf7;--mut:#93a0c3;--card:#172038;--bd:#2a3556;--ac:#ff6b9d;--ac2:#7c9bff}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background-image:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);background-size:28px 28px;background-attachment:fixed}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 30px/1.15 Georgia,"Times New Roman",serif;margin:8px 0 6px}
+h2{font:700 20px/1.2 Georgia,serif;margin:0 0 4px}
+p{margin:0 0 10px;color:var(--mut)}
+.eq{font-family:Georgia,serif;font-style:italic;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--ac);padding:8px 12px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.tabs{display:flex;gap:8px;margin:16px 0}
+.tabs button{flex:1;padding:10px;font:600 15px system-ui;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:8px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ac2);color:#fff;border-color:var(--ac2)}
+section{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px}
+[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+figure{margin:0}figcaption{font-size:13px;color:var(--mut);margin-top:3px}
+canvas.img{width:100%;aspect-ratio:1;image-rendering:pixelated;border:1px solid var(--bd);border-radius:4px;display:block}
+canvas.wave{width:100%;height:110px;border:1px solid var(--bd);border-radius:4px;display:block;background:var(--bg)}
+label{display:block;font-size:14px;margin:10px 0 2px;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--ac)}
+input[type=file]{font-size:13px;max-width:100%}
+button.go{padding:10px 16px;border:0;border-radius:8px;background:var(--ac);color:#fff;font:600 15px system-ui;cursor:pointer;margin:6px 8px 6px 0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+table{border-collapse:collapse;font:12px ui-monospace,Menlo,monospace;margin:6px 0}
+td{border:1px solid var(--bd);padding:3px 5px;text-align:right}
+.scroll{overflow-x:auto}
+small{color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:10px}.chk{display:flex;align-items:center;gap:4px;margin:0}
+#cO{touch-action:none;cursor:crosshair}#w2{touch-action:none;cursor:ew-resize}
+#insp{font:13px ui-monospace,Menlo,monospace;color:var(--fg);margin:8px 0 0}
+</style></head><body><main>
+<h1>Spanwave</h1>
+<p>The span of some vectors is everything you can build by scaling and adding them. A picture is a matrix and a sound is a vector, so you can build new images and sounds the same way. Touch everything here.</p>
+<div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true">Images</button><button role="tab" id="t2" aria-selected="false">Audio</button><button role="tab" id="t3" aria-selected="false">Playground</button></div>
+
+<section id="p1">
+<h2>Images are matrices</h2>
+<p>Each pixel is a number from 0 to 255. Two images of the same size can be combined as vectors.</p>
+<div class="eq">out = α·A + (1 − α)·B</div>
+<div class="grid">
+<figure><canvas class="img" id="cA" width="96" height="96"></canvas><figcaption>Image A <input type="file" id="fA" accept="image/*"></figcaption></figure>
+<figure><canvas class="img" id="cB" width="96" height="96"></canvas><figcaption>Image B <input type="file" id="fB" accept="image/*"></figcaption></figure>
+<figure><canvas class="img" id="cO" width="96" height="96"></canvas><figcaption id="capO">Blend</figcaption></figure>
+<figure><canvas class="img" id="cS" width="96" height="96"></canvas><figcaption id="capS">Rank-k approximation</figcaption></figure>
+</div>
+<label>Blend α: <span id="vα">0.50</span></label><input type="range" id="al" min="0" max="1" step="0.01" value="0.5">
+<div class="row"><label class="chk"><input type="checkbox" id="chR" checked> Red</label><label class="chk"><input type="checkbox" id="chG" checked> Green</label><label class="chk"><input type="checkbox" id="chB" checked> Blue</label><button class="go" id="sw" style="margin:0">Swap A and B</button></div>
+<p id="insp">Tap or drag on the blend to read a pixel as a vector.</p>
+<div class="row"><small>Try:</small><button class="go" id="pb" style="margin:0">Only blue</button><button class="go" id="pa" style="margin:0">100% image A</button><button class="go" id="pk" style="margin:0">Extreme compression</button></div>
+<label>SVD rank k: <span id="vk">8</span></label><input type="range" id="rk" min="1" max="30" step="1" value="8">
+<p><small>SVD splits the blend into rank-1 layers σ·u·vᵀ. A few layers already look close to the original and need far less storage.</small></p>
+<label>Pixel matrix around the selected pixel (grayscale)</label>
+<div class="scroll"><table id="mat"></table></div>
+</section>
+
+<section id="p2" hidden>
+<h2>Audio is a vector</h2>
+<p>A sound is a list of samples over time. Mixing is a linear combination, and the Fourier transform changes the basis from time to frequency.</p>
+<div class="eq">mix = a·x + b·y, then keep only frequencies ≤ cutoff</div>
+<label>Sound x: <span id="vfx">330</span> Hz tone</label><input type="range" id="sfx" min="100" max="4000" step="10" value="330"><small>or upload <input type="file" id="fx" accept="audio/*"></small>
+<label>Sound y: <span id="vfy">2500</span> Hz tone</label><input type="range" id="sfy" min="100" max="4000" step="10" value="2500"><small>or upload <input type="file" id="fy" accept="audio/*"></small>
+<label>Weight a: <span id="va">1.00</span></label><input type="range" id="wa" min="0" max="1" step="0.01" value="1">
+<label>Weight b: <span id="vb">0.60</span></label><input type="range" id="wb" min="0" max="1" step="0.01" value="0.6">
+<label>Low-pass cutoff: <span id="vc">5000</span> Hz</label><input type="range" id="cu" min="100" max="11000" step="100" value="5000">
+<label>Waveform (first 25 ms, gray = before filter)</label><canvas class="wave" id="w1" width="700" height="110"></canvas>
+<label>Spectrum (drag it to move the red cutoff line)</label><canvas class="wave" id="w2" width="700" height="110"></canvas>
+<button class="go" id="pl">Play filtered mix</button><button class="go" id="pr" style="background:var(--ac2)">Play unfiltered mix</button>
+<div class="row"><small>Try:</small><button class="go" id="ph" style="margin:0">Remove the high tone</button><button class="go" id="pn" style="margin:0">Keep everything</button></div>
+</section>
+
+<section id="p3" hidden>
+<h2>Vector playground</h2>
+<p>Drag the blue arrow u, the green arrow v, or the pink arrow w. The pink arrow is always a·u + b·v.</p>
+<div class="eq">w = a·u + b·v</div>
+<canvas id="pg" width="360" height="360" style="width:100%;max-width:440px;touch-action:none;border:1px solid var(--bd);border-radius:6px;display:block;background:var(--bg)"></canvas>
+<p id="pgt" style="color:var(--fg);font:13px ui-monospace,Menlo,monospace;margin-top:8px;white-space:pre-line"></p>
+<label>a: <span id="ga">1.0</span></label><input type="range" id="sa" min="-3" max="3" step="0.1" value="1">
+<label>b: <span id="gb">1.0</span></label><input type="range" id="sb" min="-3" max="3" step="0.1" value="1">
+<button class="go" id="ch1">New challenge</button><button class="go" id="rs" style="background:var(--ac2)">Reset</button>
+<p id="pgm" style="color:var(--fg);font-weight:600"></p>
+</section>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var tabs=[["t1","p1"],["t2","p2"],["t3","p3"]];
+tabs.forEach(function(t){$(t[0]).onclick=function(){tabs.forEach(function(u){$(u[0]).setAttribute("aria-selected",u[0]===t[0]);$(u[1]).hidden=u[0]!==t[0]})}});
+var S=96,A,B,trip=[],tmr,CH=[1,1,1],px=48,py=48,GR,O;
+function ctx(id){return $(id).getContext("2d")}
+function demo(c,kind){var g=c.getContext("2d");
+ if(kind===0){var r=g.createRadialGradient(40,36,4,48,48,70);r.addColorStop(0,"#ffd43b");r.addColorStop(.5,"#e8590c");r.addColorStop(1,"#1c1c3a");g.fillStyle=r;g.fillRect(0,0,S,S);g.fillStyle="#2f5bea";g.beginPath();g.arc(66,64,18,0,7);g.fill()}
+ else{g.fillStyle="#12b886";g.fillRect(0,0,S,S);g.fillStyle="#0b3d3a";for(var i=-S;i<S*2;i+=16){g.save();g.translate(i,0);g.rotate(.5);g.fillRect(0,-20,8,S*2);g.restore()}}}
+function load(id,cid,kind){var c=$(cid);demo(c,kind);
+ $(id).onchange=function(e){var f=e.target.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){c.getContext("2d").drawImage(im,0,0,S,S);grab()};im.src=fr.result};fr.readAsDataURL(f)}}
+function grab(){A=ctx("cA").getImageData(0,0,S,S);B=ctx("cB").getImageData(0,0,S,S);blend()}
+function blend(){var a=+$("al").value;$("vα").textContent=a.toFixed(2);
+ var o=ctx("cO").createImageData(S,S),gray=new Float64Array(S*S);
+ for(var i=0;i<S*S;i++){for(var k=0;k<3;k++)o.data[i*4+k]=CH[k]?a*A.data[i*4+k]+(1-a)*B.data[i*4+k]:0;o.data[i*4+3]=255;
+  gray[i]=.299*o.data[i*4]+.587*o.data[i*4+1]+.114*o.data[i*4+2]}
+ ctx("cO").putImageData(o,0,0);
+ GR=gray;O=o;matrix();
+ clearTimeout(tmr);tmr=setTimeout(function(){svd(gray)},120)}
+function svd(M){var K=30,R=Float64Array.from(M);trip=[];
+ for(var t=0;t<K;t++){var v=new Float64Array(S),u=new Float64Array(S),s=0;
+  for(var j=0;j<S;j++)v[j]=Math.sin(j*12.9898+t*78.233)+1.5;
+  for(var it=0;it<25;it++){
+   for(var i=0;i<S;i++){var q=0;for(var j=0;j<S;j++)q+=R[i*S+j]*v[j];u[i]=q}
+   for(var j=0;j<S;j++){var q=0;for(var i=0;i<S;i++)q+=R[i*S+j]*u[i];v[j]=q}
+   var n=0;for(var j=0;j<S;j++)n+=v[j]*v[j];n=Math.sqrt(n)||1;for(var j=0;j<S;j++)v[j]/=n}
+  for(var i=0;i<S;i++){var q=0;for(var j=0;j<S;j++)q+=R[i*S+j]*v[j];u[i]=q}
+  s=0;for(var i=0;i<S;i++)s+=u[i]*u[i];s=Math.sqrt(s);
+  for(var i=0;i<S;i++)for(var j=0;j<S;j++)R[i*S+j]-=u[i]*v[j];
+  trip.push({u:u,v:v})}
+ drawSvd()}
+function drawSvd(){var k=+$("rk").value;$("vk").textContent=k;if(!trip.length)return;
+ var P=new Float64Array(S*S);
+ for(var t=0;t<k;t++){var T=trip[t];for(var i=0;i<S;i++)for(var j=0;j<S;j++)P[i*S+j]+=T.u[i]*T.v[j]}
+ var o=ctx("cS").createImageData(S,S);
+ for(var i=0;i<S*S;i++){var g=Math.max(0,Math.min(255,P[i]));o.data[i*4]=o.data[i*4+1]=o.data[i*4+2]=g;o.data[i*4+3]=255}
+ ctx("cS").putImageData(o,0,0);
+ $("capS").textContent="Rank "+k+" keeps "+Math.round(100*k*(2*S+1)/(S*S))+"% of the numbers"}
+load("fA","cA",0);load("fB","cB",1);grab();
+$("al").oninput=blend;$("rk").oninput=drawSvd;
+function matrix(){var x0=Math.max(0,Math.min(S-6,px-3)),y0=Math.max(0,Math.min(S-6,py-3)),h="";
+ for(var y=y0;y<y0+6;y++){h+="<tr>";for(var x=x0;x<x0+6;x++)h+="<td"+(x===px&&y===py?' style="background:var(--ac);color:#fff"':"")+">"+Math.round(GR[y*S+x])+"</td>";h+="</tr>"}
+ $("mat").innerHTML=h}
+function insp(e){var r=$("cO").getBoundingClientRect();px=Math.max(0,Math.min(S-1,Math.floor((e.clientX-r.left)/r.width*S)));py=Math.max(0,Math.min(S-1,Math.floor((e.clientY-r.top)/r.height*S)));
+ var i=(py*S+px)*4,d=O.data;$("insp").textContent="Pixel ("+px+", "+py+") = vector ["+d[i]+", "+d[i+1]+", "+d[i+2]+"]";matrix()}
+var down=0;$("cO").onpointerdown=function(e){down=1;insp(e)};$("cO").onpointermove=function(e){if(down)insp(e)};
+["chR","chG","chB"].forEach(function(id,k){$(id).onchange=function(){CH[k]=this.checked?1:0;blend()}});
+$("sw").onclick=function(){var t=ctx("cA").getImageData(0,0,S,S);ctx("cA").putImageData(ctx("cB").getImageData(0,0,S,S),0,0);ctx("cB").putImageData(t,0,0);grab()};
+
+/* audio */
+var SR=22050,N=32768,X,Y,ac;
+function tone(f){var a=new Float32Array(N);for(var i=0;i<N;i++)a[i]=Math.sin(2*Math.PI*f*i/SR);return a}
+X=tone(330);Y=tone(2500);
+function fft(re,im,inv){var n=re.length;for(var i=1,j=0;i<n;i++){var b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){var t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ for(var len=2;len<=n;len<<=1){var a=2*Math.PI/len*(inv?-1:1),wr=Math.cos(a),wi=Math.sin(a);
+  for(var i=0;i<n;i+=len){var cr=1,ci=0;for(var k=0;k<len/2;k++){var x=i+k,y=x+len/2,tr=re[y]*cr-im[y]*ci,ti=re[y]*ci+im[y]*cr;re[y]=re[x]-tr;im[y]=im[x]-ti;re[x]+=tr;im[x]+=ti;var t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}
+ if(inv)for(var i=0;i<n;i++){re[i]/=n;im[i]/=n}}
+function decode(file,set){var fr=new FileReader();fr.onload=function(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+ ac.decodeAudioData(fr.result,function(buf){var d=buf.getChannelData(0),r=buf.sampleRate/SR,o=new Float32Array(N);
+  for(var i=0;i<N;i++){var p=i*r,k=Math.floor(p);o[i]=k+1<d.length?d[k]*(1-(p-k))+d[k+1]*(p-k):0}set(o);audio()},function(){alert("This audio file could not be decoded. Try a WAV or MP3 file.")})};fr.readAsArrayBuffer(file)}
+$("fx").onchange=function(e){if(e.target.files[0])decode(e.target.files[0],function(o){X=o})};
+$("fy").onchange=function(e){if(e.target.files[0])decode(e.target.files[0],function(o){Y=o})};
+var mix,filt,mag;
+function audio(){var a=+$("wa").value,b=+$("wb").value,c=+$("cu").value;
+ $("va").textContent=a.toFixed(2);$("vb").textContent=b.toFixed(2);$("vc").textContent=c;
+ mix=new Float32Array(N);for(var i=0;i<N;i++)mix[i]=a*X[i]+b*Y[i];
+ var re=Float64Array.from(mix),im=new Float64Array(N);fft(re,im,false);
+ mag=new Float64Array(N/2);for(var k=0;k<N/2;k++)mag[k]=Math.hypot(re[k],im[k]);
+ for(var k=0;k<=N/2;k++){if(k*SR/N>c){re[k]=im[k]=0;if(k>0&&k<N){re[N-k]=im[N-k]=0}}}
+ fft(re,im,true);filt=Float32Array.from(re);draw(c)}
+function plotLine(g,w,h,arr,s,n,col,sc,off){g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(var i=0;i<n;i++){var x=i/(n-1)*w,y=h/2-(arr[s+i]*sc)*h/2;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+function draw(c){var g=$("w1").getContext("2d"),W=700,H=110,n=Math.round(.025*SR);g.clearRect(0,0,W,H);
+ var peak=0;for(var i=0;i<n;i++)peak=Math.max(peak,Math.abs(mix[i]));var sc=.9/(peak||1);
+ plotLine(g,W,H,mix,0,n,"#9aa3b8",sc);plotLine(g,W,H,filt,0,n,"#d6336c",sc);
+ var g2=$("w2").getContext("2d"),bins=Math.round(5000*N/SR),m=0;g2.clearRect(0,0,W,H);
+ for(var k=0;k<bins;k++)m=Math.max(m,mag[k]);
+ g2.fillStyle="#2f5bea";for(var k=0;k<bins;k++){var hh=mag[k]/(m||1)*(H-8);g2.fillRect(k/bins*W,H-hh,2,hh)}
+ var cx=Math.min(1,c/5000)*W;g2.strokeStyle="#d6336c";g2.lineWidth=2;g2.beginPath();g2.moveTo(cx,0);g2.lineTo(cx,H);g2.stroke()}
+function play(arr){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
+ var p=0;for(var i=0;i<N;i++)p=Math.max(p,Math.abs(arr[i]));var buf=ac.createBuffer(1,N,SR),d=buf.getChannelData(0);
+ for(var i=0;i<N;i++)d[i]=arr[i]/(p||1)*.6;var s=ac.createBufferSource();s.buffer=buf;s.connect(ac.destination);s.start()}
+["wa","wb","cu"].forEach(function(i){$(i).oninput=audio});
+$("sfx").oninput=function(){$("vfx").textContent=this.value;X=tone(+this.value);audio()};
+$("sfy").oninput=function(){$("vfy").textContent=this.value;Y=tone(+this.value);audio()};
+function drag(e){var r=$("w2").getBoundingClientRect();$("cu").value=Math.max(100,Math.min(5000,Math.round((e.clientX-r.left)/r.width*50)*100));audio()}
+var dn=0;$("w2").onpointerdown=function(e){dn=1;drag(e)};$("w2").onpointermove=function(e){if(dn)drag(e)};window.addEventListener("pointerup",function(){dn=0;down=0});
+$("pl").onclick=function(){play(filt)};$("pr").onclick=function(){play(mix)};
+audio();
+
+function setCh(a){CH=a;["chR","chG","chB"].forEach(function(id,k){$(id).checked=!!a[k]})}
+$("pb").onclick=function(){setCh([0,0,1]);blend()};
+$("pa").onclick=function(){$("al").value=1;blend()};
+$("pk").onclick=function(){$("rk").value=2;drawSvd()};
+$("ph").onclick=function(){$("cu").value=1000;audio()};
+$("pn").onclick=function(){$("cu").value=11000;audio()};
+
+/* playground */
+var pg=$("pg"),G=pg.getContext("2d"),PW=360,SC=36,U=[2,1],V=[-1,2],ab=[1,1],drg=null,T=[3,2];
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n)}
+function tx(p){return[PW/2+p[0]*SC,PW/2-p[1]*SC]}
+function W(){return[ab[0]*U[0]+ab[1]*V[0],ab[0]*U[1]+ab[1]*V[1]]}
+function arrow(p,col,lab){var o=tx([0,0]),q=tx(p);G.strokeStyle=G.fillStyle=col;G.lineWidth=3;G.beginPath();G.moveTo(o[0],o[1]);G.lineTo(q[0],q[1]);G.stroke();G.beginPath();G.arc(q[0],q[1],9,0,7);G.fill();G.font="bold 15px system-ui";G.fillText(lab,q[0]+12,q[1]-10)}
+function pgDraw(){var w=W(),i,a;G.clearRect(0,0,PW,PW);G.strokeStyle=css("--bd");G.lineWidth=1;
+ for(i=-5;i<=5;i++){a=PW/2+i*SC;G.beginPath();G.moveTo(a,0);G.lineTo(a,PW);G.moveTo(0,a);G.lineTo(PW,a);G.stroke()}
+ G.strokeStyle=css("--mut");G.beginPath();G.moveTo(PW/2,0);G.lineTo(PW/2,PW);G.moveTo(0,PW/2);G.lineTo(PW,PW/2);G.stroke();
+ var m=tx([ab[0]*U[0],ab[0]*U[1]]),q=tx(w),o=tx([0,0]);G.setLineDash([5,5]);G.strokeStyle="#9aa3b8";G.beginPath();G.moveTo(o[0],o[1]);G.lineTo(m[0],m[1]);G.lineTo(q[0],q[1]);G.stroke();G.setLineDash([]);
+ if(T){var t=tx(T);G.strokeStyle=G.fillStyle="#f08c00";G.lineWidth=3;G.beginPath();G.arc(t[0],t[1],13,0,7);G.stroke();G.beginPath();G.arc(t[0],t[1],3,0,7);G.fill()}
+ arrow(U,"#2f5bea","u");arrow(V,"#12b886","v");arrow(w,"#d6336c","w");
+ var det=U[0]*V[1]-U[1]*V[0],f=function(x){return x.toFixed(1)};
+ $("ga").textContent=f(ab[0]);$("gb").textContent=f(ab[1]);$("sa").value=ab[0];$("sb").value=ab[1];
+ $("pgt").textContent="w = "+f(ab[0])+"·("+f(U[0])+", "+f(U[1])+") + "+f(ab[1])+"·("+f(V[0])+", "+f(V[1])+") = ("+f(w[0])+", "+f(w[1])+")\n"+(Math.abs(det)<.15?"u and v lie along one line, so their span is only a line.":"u and v are independent, so their span is the whole plane.");
+ $("pgm").textContent=T?(Math.hypot(w[0]-T[0],w[1]-T[1])<.25?"You reached the target! Try a new challenge.":"Challenge: make w land on the orange ring at ("+T[0]+", "+T[1]+")."):""}
+function pos(e){var r=pg.getBoundingClientRect();return[((e.clientX-r.left)/r.width*PW-PW/2)/SC,-((e.clientY-r.top)/r.height*PW-PW/2)/SC]}
+function cl(p){return[Math.max(-5,Math.min(5,p[0])),Math.max(-5,Math.min(5,p[1]))]}
+function near(p,q){return Math.hypot(p[0]-q[0],p[1]-q[1])<.7}
+function mv(e){if(!drg)return;var p=cl(pos(e));
+ if(drg==="u")U=p;else if(drg==="v")V=p;else{var d=U[0]*V[1]-U[1]*V[0];if(Math.abs(d)>.15)ab=[Math.max(-3,Math.min(3,(p[0]*V[1]-p[1]*V[0])/d)),Math.max(-3,Math.min(3,(U[0]*p[1]-U[1]*p[0])/d))]}
+ pgDraw()}
+pg.onpointerdown=function(e){var p=pos(e),w=W();drg=near(p,w)?"w":near(p,U)?"u":near(p,V)?"v":null;mv(e)};
+pg.onpointermove=mv;
+window.addEventListener("pointerup",function(){drg=null});
+$("sa").oninput=function(){ab[0]=+this.value;pgDraw()};
+$("sb").oninput=function(){ab[1]=+this.value;pgDraw()};
+$("ch1").onclick=function(){do{T=[Math.floor(Math.random()*9)-4,Math.floor(Math.random()*9)-4]}while(!T[0]&&!T[1]);pgDraw()};
+$("rs").onclick=function(){U=[2,1];V=[-1,2];ab=[1,1];T=[3,2];pgDraw()};
+$("t3").addEventListener("click",pgDraw);
+pgDraw();
+})();
+</script></body></html>
